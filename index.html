@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>د. علاء مصطفى - إدارة العيادة</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar / Navigation -->
+        <nav class="sidebar">
+            <div class="logo">
+                <h1>د. علاء مصطفى</h1>
+                <p>أخصائي طب وجراحة</p>
+            </div>
+            <ul class="nav-links">
+                <li class="active" onclick="switchView('dashboard')">🏠 الرئيسية</li>
+                <li onclick="switchView('active-day')">📅 العمل اليومي</li>
+                <li onclick="switchView('reports')">📊 التقارير</li>
+            </ul>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+
+            <!-- VIEW: DASHBOARD -->
+            <section id="dashboard" class="view active">
+                <header>
+                    <h2>لوحة التحكم</h2>
+                    <p class="date-display" id="dash-date">...</p>
+                </header>
+
+                <div class="stats-grid">
+                    <div class="stat-card blue">
+                        <h3>دخل اليوم</h3>
+                        <p class="number" id="dash-today-income">0 ج.م</p>
+                    </div>
+                    <div class="stat-card green">
+                        <h3>دخل الشهر</h3>
+                        <p class="number" id="dash-month-income">0 ج.م</p>
+                    </div>
+                    <div class="stat-card purple">
+                        <h3>دخل السنة</h3>
+                        <p class="number" id="dash-year-income">0 ج.م</p>
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <button class="btn-primary large" onclick="startNewDay()">+ بدء يوم عمل جديد</button>
+                    <!-- Show this only if day is active -->
+                    <button class="btn-secondary large" onclick="switchView('active-day')" id="resume-btn"
+                        style="display:none;">استكمال اليوم الحالي</button>
+                </div>
+            </section>
+
+            <!-- VIEW: ACTIVE DAY -->
+            <section id="active-day" class="view" style="display:none;">
+                <header class="flex-header">
+                    <div>
+                        <h2>العمل اليومي</h2>
+                        <span id="active-date-display" class="badge">--/--/----</span>
+                    </div>
+                    <button class="btn-danger" onclick="endDay()">🔒 إنهاء اليوم</button>
+                </header>
+
+                <div class="day-layout">
+                    <!-- Form Section -->
+                    <div class="patient-form-card">
+                        <h3>تسجيل مريض</h3>
+                        <form id="add-patient-form" onsubmit="addPatient(event)">
+                            <div class="form-group">
+                                <label>اسم المريض</label>
+                                <input type="text" id="p-name" placeholder="اكتب الاسم هنا..." required>
+                            </div>
+                            <div class="form-group">
+                                <label>نوع الكشف</label>
+                                <div class="radio-group">
+                                    <label class="radio-card selected" onclick="selectType('exam')">
+                                        <input type="radio" name="p-type" value="exam" checked hidden>
+                                        <span class="type-title">كشف جديد</span>
+                                        <span class="price">250 ج.م</span>
+                                    </label>
+                                    <label class="radio-card" onclick="selectType('revisit')">
+                                        <input type="radio" name="p-type" value="revisit" hidden>
+                                        <span class="type-title">إعادة</span>
+                                        <span class="price">50 ج.م</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn-submit">تسجيل الدور</button>
+                        </form>
+                    </div>
+
+                    <!-- Queue Section -->
+                    <div class="queue-card">
+                        <div class="queue-header">
+                            <h3>قائمة الانتظار</h3>
+                            <div class="live-stats">
+                                <span>عدد الحالات: <b id="today-count">0</b></span>
+                                <span>الإجمالي: <b id="today-total">0</b> ج.م</span>
+                            </div>
+                        </div>
+                        <div class="queue-list" id="queue-list">
+                            <!-- Items inserted by JS -->
+                            <div class="empty-state">لا توجد حالات مسجلة اليوم</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: REPORTS -->
+            <section id="reports" class="view" style="display:none;">
+                <header>
+                    <h2>سجل الأيام السابقة</h2>
+                </header>
+                <div class="table-container">
+                    <table class="reports-table">
+                        <thead>
+                            <tr>
+                                <th>التاريخ</th>
+                                <th>عدد الكشوفات</th>
+                                <th>عدد الإعادات</th>
+                                <th>الإجمالي</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-table-body">
+                            <!-- JS populated -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="date-modal" class="modal">
+        <div class="modal-content">
+            <h3>تاريخ اليوم</h3>
+            <input type="date" id="new-day-date">
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeModal()">إلغاء</button>
+                <button class="btn-primary" onclick="confirmNewDay()">تأكيد البدء</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
